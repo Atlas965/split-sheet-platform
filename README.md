@@ -1,222 +1,163 @@
 # SplitSheet
 
-Operator-managed music rights documentation and confirmation workflows for studios, producers, labels, and rights teams working with contributors and artists.
+**A clearer way to document music rights workflows.**
 
-Built by SoundLedger Technologies Inc. (Ontario, Canada) · Live: [splitsheet.ca](https://splitsheet.ca)
+SplitSheet helps studios, producers, labels, and rights teams organize projects, record contributor splits, request acknowledgments, and maintain a working rights ledger—all in one operator-led workflow.
 
-> SplitSheet is a workflow and evidence platform. It is not a law firm, it is not a party to any agreement, and templates are operational tooling unless and until entertainment counsel approves them as legal instruments for a given use case.
+[Visit splitsheet.ca](https://splitsheet.ca) · [Project documentation](docs/README.md) · [Report a security issue](SECURITY.md)
 
----
+> **Important:** SplitSheet is workflow and recordkeeping software, not a law firm or a source of legal advice. A record of acknowledgment is not, by itself, a guarantee that an agreement is enforceable. Have qualified entertainment counsel review agreements and workflows for your use case.
 
-## 1. Product summary
+## At a glance
 
-SplitSheet helps an operator:
-
-- create a project or rights record,
-- assign contributors and ownership splits,
-- generate agreement and confirmation flows,
-- send a public contributor link with no account required,
-- capture confirmation evidence (timestamp, IP, user agent, submitted identity),
-- lock the active legal/privacy document version used for that confirmation,
-- maintain a rights ledger and operational audit trail,
-- bill the operator through Stripe.
-
-The core idea is simple: capture and preserve evidence of contributor acknowledgment in a controlled, auditable workflow without turning the public confirmation page into a legal portal or requiring a user account.
-
----
-
-## 2. Who it is for
-
-| Role | What they do in SplitSheet |
+| | |
 | --- | --- |
-| Operator | Runs projects end-to-end, sends confirmation links, manages contributors, keeps the ledger and billing in order |
-| Contributor / artist / writer / producer | Opens the public token link, reviews the split, and confirms or requests a change |
-| Admin | Publishes or manages versioned legal documents and operational policies |
+| **Product** | Music-project, split-confirmation, and rights-ledger workflows |
+| **Users** | Operators and the contributors they invite |
+| **Contributor access** | Public, tokenized confirmation link; no contributor account required |
+| **Application** | React, TypeScript, Vite, and Express |
+| **Data** | PostgreSQL, Neon, and Drizzle ORM |
+| **Integrations** | Stripe billing; configurable operator authentication |
+| **Deployment** | Vercel build and serverless API configuration |
 
-This is not a self-serve consumer split-sheet app, a marketplace escrow product, or a court-ready legal automation product by default.
+## The workflow
 
----
+1. **Set up a project.** An operator records the project, contributors, roles, and proposed ownership splits.
+2. **Invite contributors.** SplitSheet creates a shareable confirmation link, which can also be presented as a QR code.
+3. **Collect a response.** Contributors can review the details and confirm or request a change without creating an account.
+4. **Keep a record.** The system stores the submitted response and supporting request metadata, associates it with the relevant legal-notice version, and makes project status available to the operator.
+5. **Track rights over time.** Operators can use the rights ledger to maintain song and ownership records alongside project activity.
 
-## 3. Core product capabilities
+## What the platform supports
 
-### Contribution and confirmation workflow
+- **Project and contributor management** — organize music projects, collaborators, roles, and split details.
+- **Accountless confirmation** — provide token-based public links for invited contributors.
+- **Response evidence** — retain confirmation records and relevant request metadata for operational follow-up.
+- **Versioned notices** — publish legal-document versions and associate the applicable version with a confirmation record.
+- **Rights ledger** — keep asset and ownership history in an operator-managed workspace.
+- **Billing and administration** — connect operator plans to Stripe and manage platform settings.
 
-1. Create a project and assign contributors.
-2. Collect ownership and role information.
-3. Send a public confirmation link via token or QR.
-4. Contributor opens the link without an account.
-5. Contributor reviews split, name, email, and active notice text.
-6. Confirmation is submitted with evidence and an immutable audit payload.
-7. The active legal/privacy document version is bound to the confirmation record.
+These features help teams keep their records organized; they do not determine ownership or replace an executed agreement.
 
-### Rights ledger and evidence capture
-
-- project-level confirmation records,
-- contributor acknowledgment history,
-- timestamped operational evidence,
-- contract and collaborator tracking,
-- rights ledger data for ownership and project states.
-
-### Legal document versioning
-
-- versioned legal documents for ToS / Privacy / DPA / contributor-consent flows,
-- public lookup of latest published legal document versions,
-- contributor-facing notice summary on the public confirmation page,
-- version locking into the confirmation audit payload to preserve the exact notice in effect at the time of response.
-
-### Billing and operator platform
-
-- Stripe-backed operator billing,
-- operator-specific project and client management,
-- admin-controlled legal document publishing flow.
-
----
-
-## 4. Legal architecture and product positioning
-
-### Current product state
-
-| Question | Answer |
-| --- | --- |
-| Ready for counsel scoping / architecture review? | Yes |
-| Ready to market as counsel-approved or legally binding by default? | No |
-
-SplitSheet is deliberately built as a workflow, evidence, and documentation system. The platform captures operational evidence, a clear chain of acknowledgment, and versioned legal notices—but legal enforceability depends on the surrounding deal structure, counsel review, and the specific agreement terms used by the operator.
-
-### Current implementation status
-
-The platform already includes:
-
-- versioned legal documents and audit trail support,
-- public confirmation links with no account requirement,
-- contributor-facing legal notice display,
-- confirmation evidence capture including IP and user-agent metadata,
-- publication of current legal/privacy versions,
-- locking of the active legal doc version in the confirmation payload,
-- operator-side terms gate for authenticated sessions,
-- Stripe webhooks and session-backed operator auth,
-- privacy and account-deletion-oriented compliance plumbing.
-
-### Product-safe legal framing
-
-Where legal language is surfaced in the product, it is intentionally framed around:
-
-- operational evidence,
-- electronic records,
-- versioned notice disclosure,
-- Ontario-neutral / electronic record language,
-- clear non-legal-advice disclaimers.
-
-This avoids broad US-only or overclaiming language such as unqualified ESIGN/UETA guarantees.
-
----
-
-## 5. Architecture
-
-| Layer | Choice |
-| --- | --- |
-| Frontend | React + TypeScript + Vite + Wouter + TanStack Query + Shadcn/Radix |
-| Backend | Express + TypeScript, deployed as Vercel serverless bundle |
-| Database | PostgreSQL / Neon + Drizzle ORM |
-| Auth | Session cookie auth and provider-based operator login (Auth0 / social / local break-glass) |
-| Payments | Stripe Checkout + webhook processing |
-| Documenting | Versioned legal docs in the application schema |
-| Public confirmation | Token-based public confirmation flow, no contributor account |
+## How it fits together
 
 ```text
-Browser → splitsheet.ca
-         ├── Vite React app
-         └── /api/* → Express API → Neon Postgres
-                              → Stripe
-                              → Auth provider
+Contributor / operator browser
+              │
+              ▼
+      React + Vite application
+              │  /api/*
+              ▼
+         Express API ─────── Stripe
+              │
+              ▼
+       PostgreSQL (Neon)
 ```
 
----
+The client and server share TypeScript types and database definitions. Drizzle ORM connects the application schema to PostgreSQL. In production, Vercel serves the built client and routes API traffic to the Express API bundle.
 
-## 6. Key routes and API surfaces
+## Technology
 
-| Area | Examples |
+| Area | Technologies |
 | --- | --- |
-| Login | `/login`, `/api/auth/*` |
-| Dashboard / ops | `/`, `/projects`, `/projects/:id` |
-| Contracts | `/contracts`, `/contracts/:id` |
-| Public confirmation | `/confirm/:token`, `/confirm/:contractId/:token` |
-| Legal documents | `/api/legal/documents/:docType/latest` |
-| Billing | `/billing`, `/api/stripe/*` |
-| Rights ledger | `/ownership` |
-| Admin legal docs | legal document publish APIs |
+| Client | React 18, TypeScript, Vite, Wouter, TanStack Query |
+| UI | Radix UI, Tailwind CSS, shadcn-style components |
+| API | Node.js, Express, TypeScript |
+| Data | PostgreSQL, Neon serverless driver, Drizzle ORM |
+| Authentication | Session-based authentication with configurable local, social, Auth0, and OIDC options |
+| Payments | Stripe subscriptions and webhook processing |
+| Hosting | Vercel |
 
----
+## Get started locally
 
-## 7. Repository layout
+### Prerequisites
 
-```text
-SplitSheet-platform/
-├── client/                 # React UI and public confirmation pages
-├── server/                 # Express endpoints, auth, billing, compliance, legal routing
-├── shared/                 # Drizzle schema, shared types, agreement metadata
-├── api/                    # generated Vercel serverless bundle
-├── docs/                   # engineering and setup docs
-├── scripts/                # workspace and operational scripts
-├── README.md               # product overview and system truth
-├── .env.example            # environment template
-├── package.json
-├── vite.config.ts
-├── vercel.json
-└── drizzle.config.ts
-```
+- Node.js 20 or later
+- npm
+- A PostgreSQL database (a dedicated Neon development database is also suitable)
 
----
-
-## 8. Environment variables
-
-Typical environment variables include:
-
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` / `NEON_DATABASE_URL` | Postgres access |
-| `SESSION_SECRET` | Session signing |
-| `APP_URL` | Canonical app URL, e.g. `https://splitsheet.ca` |
-| `AUTH_PROVIDER` | `auth0`, `social`, or `local` |
-| `AUTH0_DOMAIN` / `AUTH0_CLIENT_ID` / `AUTH0_CLIENT_SECRET` | Auth0 login |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Direct Google login |
-| `STRIPE_SECRET_KEY` | Payment processing |
-| `LOCAL_DEV` | runtime flag for local development |
-
-Do not commit `.env` files.
-
----
-
-## 9. Local development
+### Install and configure
 
 ```bash
+git clone https://github.com/Atlas965/split-sheet-platform.git
+cd split-sheet-platform
 npm install
-cp .env.example .env
+```
+
+Create a local environment file from the example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+On macOS or Linux, use `cp .env.example .env` instead. Set `DATABASE_URL` to a **development-only** database and replace `SESSION_SECRET` with a unique local value. The example configures local development authentication; configure Stripe keys only if you need to exercise billing features.
+
+Apply the schema to your development database and start the application:
+
+```bash
 npm run db:push
 npm run dev
 ```
 
-Production build:
+The development server uses port `5000` by default. Keep `.env` and all real credentials out of version control. Do not point schema-push commands at a production database.
+
+### Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local application |
+| `npm run check` | Run the TypeScript compiler |
+| `npm test` | Run the Vitest suite |
+| `npm run build` | Build the client and server |
+| `npm run build:vercel` | Build the Vercel client and API bundle |
+| `npm run db:push` | Push the Drizzle schema to the configured database |
+
+## Repository map
+
+```text
+client/       React application and contributor-facing pages
+server/       Express API, authentication, billing, and workflows
+shared/       Shared types and Drizzle schema
+api/          Vercel API bundle
+docs/         Development, API, and architecture references
+scripts/      Development and operations utilities
+```
+
+## Documentation
+
+| Guide | What it covers |
+| --- | --- |
+| [Documentation index](docs/README.md) | Available project guides |
+| [Development setup](docs/DEVELOPMENT_SETUP.md) | Local tooling and development workflow |
+| [API reference](docs/API_DOCUMENTATION.md) | API surfaces and request/response notes |
+| [Authentication architecture](AUTHENTICATION_ARCHITECTURE.md) | Authentication design |
+| [Security policy](SECURITY.md) | Security reporting and project guidance |
+| [Component guide](docs/COMPONENT_GUIDE.md) | UI component conventions |
+| [Vercel / Express notes](docs/VERCEL_EXPRESS_MIGRATION.md) | Deployment and integration notes |
+
+## Deployment
+
+The repository includes Vercel configuration. The production build command is:
 
 ```bash
 npm run build:vercel
 ```
 
-Deploy by pushing to the production branch and letting Vercel build the Express bundle.
+Configure database, session, authentication, and integration credentials in the hosting provider's environment settings. Use separate development, preview, and production credentials and databases. Configure Stripe webhook endpoints and secrets for the deployment environment in Stripe and the hosting dashboard; never commit them to the repository.
 
----
+## Project references
 
-## 10. Documentation policy
+The following primary documentation informed the stack and integration guidance in this README:
 
-- This README is the product source of truth for scope, architecture, and implementation status.
-- Files in `docs/` are engineering support documentation.
-- Legal terms and privacy language should live in the versioned legal document system, not in hardcoded UI essays.
-- Public confirmation pages should stay lightweight and accountless.
+- [React — Learn React](https://react.dev/learn)
+- [Vite — Getting Started](https://vite.dev/guide/)
+- [Express — Installing](https://expressjs.com/en/starter/installing/)
+- [Drizzle ORM — Overview](https://orm.drizzle.team/docs/overview)
+- [Drizzle — Get started with Neon](https://orm.drizzle.team/docs/get-started/neon-new)
+- [Stripe — Build a subscriptions integration](https://docs.stripe.com/billing/subscriptions/build-subscriptions)
+- [Stripe — Webhooks](https://docs.stripe.com/webhooks)
+- [Vercel — Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js)
 
----
+## Product and legal boundaries
 
-## 11. Disclaimer
-
-SplitSheet and SoundLedger Technologies Inc. provide software for documenting music rights workflows. We do not provide legal advice. Operators and contributors remain responsible for the accuracy of their information, obtaining legal advice where needed, and ensuring the enforceability of any agreement they execute.
-
-Use of electronic confirmation or signature features creates an operational record of acknowledgment; it does not by itself guarantee a particular legal outcome in any jurisdiction.
+SplitSheet is designed to help operators coordinate contributors and preserve an operational record of project information and responses. It is not a law firm, does not provide legal advice, and does not guarantee legal effect, ownership, or enforceability. Operators and contributors are responsible for the accuracy of submitted information and for obtaining appropriate legal advice.
